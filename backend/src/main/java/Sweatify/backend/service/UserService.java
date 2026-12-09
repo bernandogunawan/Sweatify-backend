@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import Sweatify.backend.model.User;
+import Sweatify.backend.model.enums.UserRole;
 import Sweatify.backend.repository.BookingRepository;
 import Sweatify.backend.repository.CommunityMemberRepository;
 import Sweatify.backend.repository.UserRepository;
@@ -72,6 +73,7 @@ public class UserService {
         }
         // Let MongoDB generate the id and let auditing fill in the timestamps.
         user.setId(null);
+        user.setRole(UserRole.PLAYER);
         user.setCreatedAt(null);
         user.setUpdatedAt(null);
         return save(user);
@@ -102,7 +104,6 @@ public class UserService {
         existing.setHomeCity(changes.getHomeCity());
         existing.setTagline(changes.getTagline());
         existing.setAboutMe(changes.getAboutMe());
-        existing.setRole(changes.getRole());
         return save(existing);
     }
 

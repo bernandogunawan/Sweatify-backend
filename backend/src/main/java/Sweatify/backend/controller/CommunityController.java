@@ -1,6 +1,7 @@
 package Sweatify.backend.controller;
 
 import java.util.List;
+import java.util.Map;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -33,6 +34,11 @@ public class CommunityController {
     public List<Community> search(@RequestParam(name = "sport", required = false) String sport,
                                   @RequestParam(name = "city", required = false) String city) {
         return communityService.search(sport, city);
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Long> stats() {
+        return communityService.stats();
     }
 
     // GET /api/communities/{id}

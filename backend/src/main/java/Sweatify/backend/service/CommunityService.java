@@ -2,6 +2,8 @@ package Sweatify.backend.service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,14 @@ public class CommunityService {
 
     public List<Community> findAll() {
         return communityRepository.findAll();
+    }
+
+    public Map<String, Long> stats() {
+        Map<String, Long> result = new LinkedHashMap<>();
+        result.put("totalCommunities", communityRepository.count());
+        result.put("totalMembers", communityMemberRepository.count());
+        result.put("totalOrganizers", communityMemberRepository.countByRole(MemberRole.ORGANIZER));
+        return result;
     }
 
     public Community findById(ObjectId id) {

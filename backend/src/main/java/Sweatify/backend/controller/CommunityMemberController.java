@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -49,6 +51,11 @@ public class CommunityMemberController {
         return communityMemberService.findCommunitiesOfUser(userId);
     }
 
+    @GetMapping("/users/me/communities")
+    public List<Community> getMyCommunities(@AuthenticationPrincipal Jwt jwt) {
+        return communityMemberService.findCommunitiesOfUser(new ObjectId(jwt.getSubject()));
+    }
+
     // POST /api/communities/{communityId}/members?userId=...
     // or POST /api/communities/{communityId}/members with JSON body {"userId": "..."}
     @PostMapping("/communities/{communityId}/members")
@@ -76,6 +83,13 @@ public class CommunityMemberController {
     public void leave(@PathVariable("communityId") ObjectId communityId,
                       @PathVariable("userId") ObjectId userId) {
         communityMemberService.leave(communityId, userId);
+    }
+
+    @DeleteMapping("/communities/{communityId}/members/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void leaveCurrentUser(@PathVariable("communityId") ObjectId communityId,
+                                 @AuthenticationPrincipal Jwt jwt) {
+        communityMemberService.leave(communityId, new ObjectId(jwt.getSubject()));
     }
 
     private ObjectId userIdFromBody(Map<String, String> body) {
