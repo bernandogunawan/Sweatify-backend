@@ -22,9 +22,19 @@ import Sweatify.backend.model.enums.CourtAvailability;
 import Sweatify.backend.repository.BookingRepository;
 import Sweatify.backend.repository.CourtRepository;
 import Sweatify.backend.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class BookingService {
+
+    @Value("${sweatify.booking.opening-time:08:00}")
+    private String openingTime;
+
+    @Value("${sweatify.booking.closing-time:22:00}")
+    private String closingTime;
+
+    @Value("${sweatify.booking.slot-interval-minutes:60}")
+    private int slotIntervalMinutes;
 
     // Matches the formats documented in the Booking model: yyyy-MM-dd and HH:mm.
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
@@ -95,18 +105,26 @@ public class BookingService {
         return result;
     }
 
-    /**
-     * The time slots already taken on a court for one day (PENDING or CONFIRMED bookings),
-     * plus the court's availability status. The frontend greys out these slots.
-     * Other users' ids are deliberately not included.
-     */
+    
     public Map<String, Object> availability(ObjectId courtId, String bookingDate) {
         Court court = findCourt(courtId);
         String date = parseDate(bookingDate).toString();
 
+        if (slotIntervalMinutes <= 0) {
+            throw new IllegalStateException(
+                "slotIntervalMinutes must be greater than zero"
+            );
+        }
+
         List<Map<String, String>> bookedSlots = bookingRepository
-                .findByCourtIdAndBookingDateAndStatusIn(courtId, date, ACTIVE_STATUSES).stream()
-                .sorted(Comparator.comparing(Booking::getStartTime, Comparator.nullsLast(Comparator.naturalOrder())))
+                .findByCourtIdAndBookingDateAndStatusIn(
+                        courtId, date, ACTIVE_STATUSES
+                )
+                .stream()
+                .sorted(Comparator.comparing(
+                        Booking::getStartTime,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                ))
                 .map(b -> {
                     Map<String, String> slot = new LinkedHashMap<>();
                     slot.put("startTime", b.getStartTime());
@@ -116,12 +134,22 @@ public class BookingService {
                 .toList();
 
         Map<String, Object> result = new LinkedHashMap<>();
+
         result.put("courtId", courtId.toHexString());
         result.put("date", date);
         result.put("courtAvailability", court.getAvailability());
+
+        // Operating hours and interval for frontend slot generation.
+        result.put("openingTime", openingTime);
+        result.put("closingTime", closingTime);
+        result.put("slotIntervalMinutes", slotIntervalMinutes);
+
+        // Only actual bookings are stored in MongoDB.
         result.put("bookedSlots", bookedSlots);
+
         return result;
     }
+
 
     /**
      * Creates a PENDING booking. The client sends bookingDate and startTime, plus either
@@ -158,6 +186,43 @@ public class BookingService {
         // Also rejects bookings that would run past midnight.
         if (!end.isAfter(start)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endTime must be after startTime");
+        }
+
+        
+        // Validate configured operating hours.
+        LocalTime opening = parseTime(openingTime, "openingTime");
+        LocalTime closing = parseTime(closingTime, "closingTime");
+
+        if (!closing.isAfter(opening)) {
+            throw new IllegalStateException(
+                "Closing time must be after opening time"
+            );
+        }
+
+        if (start.isBefore(opening) || end.isAfter(closing)) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Booking must be within operating hours: "
+                        + openingTime + " - " + closingTime
+            );
+        }
+
+        // Validate that the starting time follows the configured interval.
+        if (slotIntervalMinutes <= 0) {
+            throw new IllegalStateException(
+                "slotIntervalMinutes must be greater than zero"
+            );
+        }
+
+        long minutesFromOpening = Duration.between(opening, start).toMinutes();
+
+        if (minutesFromOpening < 0 ||
+                minutesFromOpening % slotIntervalMinutes != 0) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid starting time. Booking starts must follow "
+                        + slotIntervalMinutes + "-minute intervals."
+            );
         }
 
         checkNoOverlap(booking.getCourtId(), date.toString(), start, end, null);
