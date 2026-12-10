@@ -46,8 +46,10 @@ const ids = {
   paymentPaid: ObjectId("665000000000000000000501"),
   communityBadminton: ObjectId("665000000000000000000601"),
   communityFutsal: ObjectId("665000000000000000000602"),
+  communityBasketball: ObjectId("665000000000000000000603"),
   eventBadminton: ObjectId("665000000000000000000701"),
-  eventFutsal: ObjectId("665000000000000000000702")
+  eventFutsal: ObjectId("665000000000000000000702"),
+  eventBasketball: ObjectId("665000000000000000000703")
 };
 
 function insertById(collectionName, id, fields) {
@@ -175,6 +177,12 @@ insertById("communities", ids.communityFutsal, {
   description: "Futsal games for players after work or class.", iconUrl: "",
   createdAt: ISODate("2026-11-11T04:00:00.000Z"), updatedAt: ISODate("2026-11-11T04:00:00.000Z")
 });
+insertById("communities", ids.communityBasketball, {
+  sportId: ids.sportBasketball, creatorId: ids.userOrganizer, name: "Jakarta Half-Court Hoops",
+  city: "Jakarta", skillLevel: "BEGINNER", scheduleTag: "WEEKEND",
+  description: "Casual weekend basketball pickup games in South Jakarta.", iconUrl: "",
+  createdAt: ISODate("2026-12-01T04:00:00.000Z"), updatedAt: ISODate("2026-12-01T04:00:00.000Z")
+});
 
 insertById("communityMembers", ObjectId("665000000000000000000801"), {
   communityId: ids.communityBadminton, userId: ids.userOrganizer, role: "ORGANIZER",
@@ -187,6 +195,14 @@ insertById("communityMembers", ObjectId("665000000000000000000802"), {
 insertById("communityMembers", ObjectId("665000000000000000000803"), {
   communityId: ids.communityFutsal, userId: ids.userOrganizer, role: "ORGANIZER",
   agreementAt: ISODate("2026-11-11T04:00:00.000Z"), joinedAt: ISODate("2026-11-11T04:00:00.000Z")
+});
+insertById("communityMembers", ObjectId("665000000000000000000804"), {
+  communityId: ids.communityBasketball, userId: ids.userOrganizer, role: "ORGANIZER",
+  agreementAt: ISODate("2026-12-01T04:00:00.000Z"), joinedAt: ISODate("2026-12-01T04:00:00.000Z")
+});
+insertById("communityMembers", ObjectId("665000000000000000000805"), {
+  communityId: ids.communityBasketball, userId: ids.userPlayer, role: "MEMBER",
+  agreementAt: ISODate("2026-12-02T04:00:00.000Z"), joinedAt: ISODate("2026-12-02T04:00:00.000Z")
 });
 
 insertById("communityEvents", ids.eventBadminton, {
@@ -203,6 +219,14 @@ insertById("communityEvents", ids.eventFutsal, {
   capacity: 10, fee: NumberDecimal("40000.00"), status: "OPEN",
   createdAt: ISODate("2026-11-23T04:00:00.000Z"), updatedAt: ISODate("2026-11-23T04:00:00.000Z")
 });
+// Future event scheduled for Saturday, Dec 19, 2026 (09:00-11:00 WIB / 02:00-04:00 UTC)
+insertById("communityEvents", ids.eventBasketball, {
+  communityId: ids.communityBasketball, creatorId: ids.userOrganizer, courtId: ids.courtBasketballA,
+  locationText: "Senayan Sports Hall, Basketball Court 1",
+  startAt: ISODate("2026-12-19T02:00:00.000Z"), endAt: ISODate("2026-12-19T04:00:00.000Z"),
+  capacity: 12, fee: NumberDecimal("30000.00"), status: "OPEN",
+  createdAt: ISODate("2026-12-10T04:00:00.000Z"), updatedAt: ISODate("2026-12-10T04:00:00.000Z")
+});
 
 insertById("eventAttendees", ObjectId("665000000000000000000901"), {
   eventId: ids.eventBadminton, userId: ids.userOrganizer, status: "REGISTERED",
@@ -211,6 +235,14 @@ insertById("eventAttendees", ObjectId("665000000000000000000901"), {
 insertById("eventAttendees", ObjectId("665000000000000000000902"), {
   eventId: ids.eventBadminton, userId: ids.userPlayer, status: "REGISTERED",
   registeredAt: ISODate("2026-11-22T04:15:00.000Z")
+});
+insertById("eventAttendees", ObjectId("665000000000000000000903"), {
+  eventId: ids.eventBasketball, userId: ids.userOrganizer, status: "REGISTERED",
+  registeredAt: ISODate("2026-12-10T04:05:00.000Z")
+});
+insertById("eventAttendees", ObjectId("665000000000000000000904"), {
+  eventId: ids.eventBasketball, userId: ids.userPlayer, status: "REGISTERED",
+  registeredAt: ISODate("2026-12-10T04:10:00.000Z")
 });
 
 insertById("contactMessages", ObjectId("665000000000000000001001"), {
