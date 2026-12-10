@@ -21,6 +21,7 @@ import Sweatify.backend.model.Community;
 import Sweatify.backend.model.CommunityMember;
 import Sweatify.backend.model.enums.MemberRole;
 import Sweatify.backend.service.CommunityMemberService;
+import Sweatify.backend.dto.CommunityResponse;
 
 @RestController
 @RequestMapping("/api")
@@ -47,13 +48,19 @@ public class CommunityMemberController {
     // GET /api/users/{userId}/communities   (the communities themselves, for profile cards)
     // Stand-in for GET /users/me/communities until login exists.
     @GetMapping("/users/{userId}/communities")
-    public List<Community> getCommunitiesOfUser(@PathVariable("userId") ObjectId userId) {
+    public List<CommunityResponse> getCommunitiesOfUser(
+            @PathVariable("userId") ObjectId userId) {
+
         return communityMemberService.findCommunitiesOfUser(userId);
     }
 
     @GetMapping("/users/me/communities")
-    public List<Community> getMyCommunities(@AuthenticationPrincipal Jwt jwt) {
-        return communityMemberService.findCommunitiesOfUser(new ObjectId(jwt.getSubject()));
+    public List<CommunityResponse> getMyCommunities(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return communityMemberService.findCommunitiesOfUser(
+                new ObjectId(jwt.getSubject())
+        );
     }
 
     // POST /api/communities/{communityId}/members?userId=...

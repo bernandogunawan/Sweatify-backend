@@ -13,6 +13,7 @@ import Sweatify.backend.model.enums.MemberRole;
 import Sweatify.backend.repository.CommunityMemberRepository;
 import Sweatify.backend.repository.CommunityRepository;
 import Sweatify.backend.repository.UserRepository;
+import Sweatify.backend.dto.CommunityResponse;
 
 @Service
 public class CommunityMemberService {
@@ -42,12 +43,41 @@ public class CommunityMemberService {
         return communityMemberRepository.findByUserId(userId);
     }
 
-    /** The full community records a user has joined (for the profile's community cards). */
-    public List<Community> findCommunitiesOfUser(ObjectId userId) {
-        List<ObjectId> communityIds = communityMemberRepository.findByUserId(userId).stream()
+    public List<CommunityResponse> findCommunitiesOfUser(ObjectId userId) {
+
+        List<ObjectId> communityIds = communityMemberRepository
+                .findByUserId(userId)
+                .stream()
                 .map(CommunityMember::getCommunityId)
+                .distinct()
                 .toList();
-        return communityRepository.findAllById(communityIds);
+
+        return communityRepository.findAllById(communityIds)
+                .stream()
+                .map(community -> new CommunityResponse(
+                        community.getId(),
+                        community.getSportId(),
+                        community.getCreatorId(),
+                        community.getName(),
+                        community.getCity(),
+                        community.getSkillLevel(),
+                        community.getScheduleTag(),
+                        community.getDescription(),
+                        community.getIconUrl(),
+
+                        // Actual number of members from MongoDB
+                        communityMemberRepository.countByCommunityId(
+                                community.getId()
+                        ),
+
+                        // This user is a member because these
+                        // communities came from their memberships.
+                        true,
+
+                        community.getCreatedAt(),
+                        community.getUpdatedAt()
+                ))
+                .toList();
     }
 
     public CommunityMember findMembership(ObjectId communityId, ObjectId userId) {
