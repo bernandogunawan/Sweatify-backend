@@ -17,6 +17,7 @@ import Sweatify.backend.repository.CommunityMemberRepository;
 import Sweatify.backend.repository.CommunityRepository;
 import Sweatify.backend.repository.SportRepository;
 import Sweatify.backend.repository.UserRepository;
+import Sweatify.backend.dto.CommunityResponse;
 
 @Service
 public class CommunityService {
@@ -141,4 +142,67 @@ public class CommunityService {
         Community existing = findById(id);
         communityRepository.delete(existing);
     }
+
+
+    // Get all communities with their membership information.
+    public List<CommunityResponse> findAllWithDetails(ObjectId currentUserId) {
+        return findAll().stream()
+                .map(community -> toCommunityResponse(community, currentUserId))
+                .toList();
+    }
+
+    // Search communities with their membership information.
+    public List<CommunityResponse> searchWithDetails(
+            String sport,
+            String city,
+            ObjectId currentUserId
+    ) {
+        return search(sport, city).stream()
+                .map(community -> toCommunityResponse(community, currentUserId))
+                .toList();
+    }
+
+    // Get one community with its membership information.
+    public CommunityResponse findWithDetails(
+            ObjectId communityId,
+            ObjectId currentUserId
+    ) {
+        Community community = findById(communityId);
+
+        return toCommunityResponse(community, currentUserId);
+    }
+
+    // Convert a Community entity into a response containing membership data.
+    private CommunityResponse toCommunityResponse(
+            Community community,
+            ObjectId currentUserId
+    ) {
+
+        long memberCount =
+                communityMemberRepository.countByCommunityId(community.getId());
+
+        boolean isMember =
+                currentUserId != null &&
+                communityMemberRepository.existsByCommunityIdAndUserId(
+                        community.getId(),
+                        currentUserId
+                );
+
+        return new CommunityResponse(
+                community.getId(),
+                community.getSportId(),
+                community.getCreatorId(),
+                community.getName(),
+                community.getCity(),
+                community.getSkillLevel(),
+                community.getScheduleTag(),
+                community.getDescription(),
+                community.getIconUrl(),
+                memberCount,
+                isMember,
+                community.getCreatedAt(),
+                community.getUpdatedAt()
+        );
+    }
+
 }

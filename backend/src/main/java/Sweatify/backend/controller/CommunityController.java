@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import Sweatify.backend.model.Community;
 import Sweatify.backend.service.CommunityService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import Sweatify.backend.dto.CommunityResponse;
 
 @RestController
 @RequestMapping("/api/communities")
@@ -31,9 +34,16 @@ public class CommunityController {
     // GET /api/communities?sport=Badminton         (sport name or sport id)
     // GET /api/communities?sport=Badminton&city=Jakarta
     @GetMapping
-    public List<Community> search(@RequestParam(name = "sport", required = false) String sport,
-                                  @RequestParam(name = "city", required = false) String city) {
-        return communityService.search(sport, city);
+    public List<CommunityResponse> search(
+            @RequestParam(name = "sport", required = false) String sport,
+            @RequestParam(name = "city", required = false) String city,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return communityService.searchWithDetails(
+                sport,
+                city,
+                currentUserId(jwt)
+        );
     }
 
     @GetMapping("/stats")
@@ -43,8 +53,14 @@ public class CommunityController {
 
     // GET /api/communities/{id}
     @GetMapping("/{id}")
-    public Community getById(@PathVariable("id") ObjectId id) {
-        return communityService.findById(id);
+    public CommunityResponse getById(
+            @PathVariable("id") ObjectId id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return communityService.findWithDetails(
+                id,
+                currentUserId(jwt)
+        );
     }
 
     // POST /api/communities
@@ -65,5 +81,16 @@ public class CommunityController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("id") ObjectId id) {
         communityService.delete(id);
+    }
+
+
+    private ObjectId currentUserId(Jwt jwt) {
+        if (jwt == null ||
+                jwt.getSubject() == null ||
+                !ObjectId.isValid(jwt.getSubject())) {
+            return null;
+        }
+
+        return new ObjectId(jwt.getSubject());
     }
 }
