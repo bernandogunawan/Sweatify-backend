@@ -26,6 +26,7 @@ public class Court {
     private ObjectId sportId;
     private String name;
     private String description;
+    private String imageUrl;
 
     @org.springframework.data.mongodb.core.mapping.Field(targetType = org.springframework.data.mongodb.core.mapping.FieldType.DECIMAL128)
     private java.math.BigDecimal hourlyRate;
@@ -39,4 +40,3 @@ public class Court {
     private Instant updatedAt;
 
 }
-
