@@ -36,11 +36,13 @@ const ids = {
   sportBadminton: ObjectId("665000000000000000000101"),
   sportFutsal: ObjectId("665000000000000000000102"),
   sportBasketball: ObjectId("665000000000000000000103"),
+  sportTennis: ObjectId("665000000000000000000104"),
   venueSenayan: ObjectId("665000000000000000000201"),
   venueKemang: ObjectId("665000000000000000000202"),
   courtBadmintonA: ObjectId("665000000000000000000301"),
   courtFutsalA: ObjectId("665000000000000000000302"),
   courtBasketballA: ObjectId("665000000000000000000303"),
+  courtTennisA: ObjectId("665000000000000000000304"),
   bookingConfirmed: ObjectId("665000000000000000000401"),
   bookingPending: ObjectId("665000000000000000000402"),
   paymentPaid: ObjectId("665000000000000000000501"),
@@ -111,6 +113,10 @@ insertById("sports", ids.sportBasketball, {
   name: "Basketball", description: "Indoor court basketball", iconUrl: "", active: true,
   createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
 });
+insertById("sports", ids.sportTennis, {
+  name: "Tennis", description: "Outdoor and indoor tennis court", iconUrl: "", active: true,
+  createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
+});
 
 insertById("userFavoriteSports", ObjectId("665000000000000000000021"), {
   userId: ids.userPlayer, sportId: ids.sportBadminton, addedAt: ISODate("2026-11-20T03:10:00.000Z")
@@ -133,17 +139,26 @@ insertById("venues", ids.venueKemang, {
 insertById("courts", ids.courtBadmintonA, {
   venueId: ids.venueSenayan, sportId: ids.sportBadminton, name: "Badminton Court A",
   description: "Indoor badminton court with synthetic flooring.", hourlyRate: NumberDecimal("85000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-02T00:00:00.000Z"), updatedAt: ISODate("2026-11-02T00:00:00.000Z")
 });
 insertById("courts", ids.courtFutsalA, {
   venueId: ids.venueKemang, sportId: ids.sportFutsal, name: "Futsal Field A",
   description: "Indoor synthetic turf field.", hourlyRate: NumberDecimal("250000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-03T00:00:00.000Z"), updatedAt: ISODate("2026-11-03T00:00:00.000Z")
 });
 insertById("courts", ids.courtBasketballA, {
   venueId: ids.venueSenayan, sportId: ids.sportBasketball, name: "Basketball Court 1",
   description: "Indoor basketball court.", hourlyRate: NumberDecimal("175000.00"),
-  availability: "MAINTENANCE", createdAt: ISODate("2026-11-04T00:00:00.000Z"), updatedAt: ISODate("2026-11-04T00:00:00.000Z")
+  imageUrl: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-04T00:00:00.000Z"), updatedAt: ISODate("2026-11-04T00:00:00.000Z")
+});
+insertById("courts", ids.courtTennisA, {
+  venueId: ids.venueSenayan, sportId: ids.sportTennis, name: "Tennis Court A",
+  description: "Outdoor hard-surface tennis court with lighting.", hourlyRate: NumberDecimal("150000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-05T00:00:00.000Z"), updatedAt: ISODate("2026-11-05T00:00:00.000Z")
 });
 
 insertById("bookings", ids.bookingConfirmed, {
