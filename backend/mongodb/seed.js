@@ -5,8 +5,6 @@
 
 const sweatify = db.getSiblingDB("Sweatify");
 
-// Clear all existing documents from every collection managed by this data layer.
-// Delete dependants first for readability; MongoDB does not enforce foreign keys.
 const collectionsToReset = [
   "eventAttendees",
   "communityEvents",
@@ -33,22 +31,51 @@ print("Existing documents cleared. Inserting fresh sample data...");
 const ids = {
   userPlayer: ObjectId("665000000000000000000001"),
   userOrganizer: ObjectId("665000000000000000000002"),
+
+  // Sports (6 core sports)
   sportBadminton: ObjectId("665000000000000000000101"),
   sportFutsal: ObjectId("665000000000000000000102"),
   sportBasketball: ObjectId("665000000000000000000103"),
   sportTennis: ObjectId("665000000000000000000104"),
+  sportPadel: ObjectId("665000000000000000000105"),
+  sportFootball: ObjectId("665000000000000000000106"),
+
+  // Venues across Jabodetabek
   venueSenayan: ObjectId("665000000000000000000201"),
   venueKemang: ObjectId("665000000000000000000202"),
+  venueCilandak: ObjectId("665000000000000000000203"),
+  venueBogor: ObjectId("665000000000000000000204"),
+  venueDepok: ObjectId("665000000000000000000205"),
+  venueBSD: ObjectId("665000000000000000000206"),
+  venueBintaro: ObjectId("665000000000000000000207"),
+  venueBekasi: ObjectId("665000000000000000000208"),
+
+  // Courts
   courtBadmintonA: ObjectId("665000000000000000000301"),
   courtFutsalA: ObjectId("665000000000000000000302"),
   courtBasketballA: ObjectId("665000000000000000000303"),
   courtTennisA: ObjectId("665000000000000000000304"),
+  courtPadelKemang: ObjectId("665000000000000000000305"),
+  courtFootballSenayan: ObjectId("665000000000000000000306"),
+  courtBadmintonBogor: ObjectId("665000000000000000000307"),
+  courtFutsalBogor: ObjectId("665000000000000000000308"),
+  courtBasketballDepok: ObjectId("665000000000000000000309"),
+  courtFutsalDepok: ObjectId("665000000000000000000310"),
+  courtPadelBSD: ObjectId("665000000000000000000311"),
+  courtTennisBSD: ObjectId("665000000000000000000312"),
+  courtFootballBintaro: ObjectId("665000000000000000000313"),
+  courtBadmintonBekasi: ObjectId("665000000000000000000314"),
+  courtFutsalBekasi: ObjectId("665000000000000000000315"),
+  courtBasketballCilandak: ObjectId("665000000000000000000316"),
+
   bookingConfirmed: ObjectId("665000000000000000000401"),
   bookingPending: ObjectId("665000000000000000000402"),
   paymentPaid: ObjectId("665000000000000000000501"),
+
   communityBadminton: ObjectId("665000000000000000000601"),
   communityFutsal: ObjectId("665000000000000000000602"),
   communityBasketball: ObjectId("665000000000000000000603"),
+
   eventBadminton: ObjectId("665000000000000000000701"),
   eventFutsal: ObjectId("665000000000000000000702"),
   eventBasketball: ObjectId("665000000000000000000703")
@@ -61,8 +88,7 @@ function insertById(collectionName, id, fields) {
   });
 }
 
-// Users are seeded as OAuth-capable demo accounts. passwordHash is null deliberately;
-// do not use a plain-text password in this field. Add a BCrypt hash when password auth is implemented.
+// Users
 insertById("users", ids.userPlayer, {
   playerCode: "SWF-0001",
   firstName: "Alya",
@@ -101,6 +127,7 @@ insertById("oauthAccounts", ObjectId("665000000000000000000011"), {
   createdAt: ISODate("2026-11-20T03:00:00.000Z")
 });
 
+// Sports (6)
 insertById("sports", ids.sportBadminton, {
   name: "Badminton", description: "Indoor racket sport", iconUrl: "", active: true,
   createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
@@ -110,11 +137,19 @@ insertById("sports", ids.sportFutsal, {
   createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
 });
 insertById("sports", ids.sportBasketball, {
-  name: "Basketball", description: "Indoor court basketball", iconUrl: "", active: true,
+  name: "Basketball", description: "Indoor and outdoor court basketball", iconUrl: "", active: true,
   createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
 });
 insertById("sports", ids.sportTennis, {
   name: "Tennis", description: "Outdoor and indoor tennis court", iconUrl: "", active: true,
+  createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
+});
+insertById("sports", ids.sportPadel, {
+  name: "Padel", description: "Fast-paced enclosed court racket sport", iconUrl: "", active: true,
+  createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
+});
+insertById("sports", ids.sportFootball, {
+  name: "Football", description: "Mini soccer and full-pitch football", iconUrl: "", active: true,
   createdAt: ISODate("2026-11-01T00:00:00.000Z"), updatedAt: ISODate("2026-11-01T00:00:00.000Z")
 });
 
@@ -125,42 +160,179 @@ insertById("userFavoriteSports", ObjectId("665000000000000000000022"), {
   userId: ids.userPlayer, sportId: ids.sportBasketball, addedAt: ISODate("2026-11-20T03:11:00.000Z")
 });
 
+// Venues (Jabodetabek)
 insertById("venues", ids.venueSenayan, {
-  name: "Senayan Sports Hall", address: "Jl. Asia Afrika, Gelora", city: "Jakarta",
-  description: "Multi-purpose sports venue in the Senayan area.", contactPhone: "+62215550001",
-  createdAt: ISODate("2026-11-02T00:00:00.000Z"), updatedAt: ISODate("2026-11-02T00:00:00.000Z")
+  name: "GBK Arena Senayan",
+  address: "Jl. Asia Afrika, Gelora, Tanah Abang",
+  city: "Jakarta",
+  description: "Multi-purpose sports venue in the Senayan complex.",
+  contactPhone: "+62215550001",
+  createdAt: ISODate("2026-11-02T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-02T00:00:00.000Z")
 });
 insertById("venues", ids.venueKemang, {
-  name: "Kemang Futsal Center", address: "Jl. Kemang Raya", city: "Jakarta",
-  description: "Futsal facility with evening availability.", contactPhone: "+62215550002",
-  createdAt: ISODate("2026-11-03T00:00:00.000Z"), updatedAt: ISODate("2026-11-03T00:00:00.000Z")
+  name: "Kemang Padel & Futsal Club",
+  address: "Jl. Kemang Raya No. 25, Mampang Prapatan",
+  city: "Jakarta",
+  description: "Modern futsal and padel facility in South Jakarta.",
+  contactPhone: "+62215550002",
+  createdAt: ISODate("2026-11-03T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-03T00:00:00.000Z")
+});
+insertById("venues", ids.venueCilandak, {
+  name: "Cilandak Town Square Hoops",
+  address: "Jl. TB Simatupang Kav. 17, Cilandak",
+  city: "Jakarta",
+  description: "Premium indoor basketball court in South Jakarta.",
+  contactPhone: "+62215550003",
+  createdAt: ISODate("2026-11-03T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-03T00:00:00.000Z")
+});
+insertById("venues", ids.venueBogor, {
+  name: "GOR Pajajaran Bogor",
+  address: "Jl. Pemuda No. 4, Tanah Sareal",
+  city: "Bogor",
+  description: "Popular sports hall for badminton and futsal in central Bogor.",
+  contactPhone: "+622515550004",
+  createdAt: ISODate("2026-11-04T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-04T00:00:00.000Z")
+});
+insertById("venues", ids.venueDepok, {
+  name: "Margonda Sport Center",
+  address: "Jl. Margonda Raya No. 118, Beji",
+  city: "Depok",
+  description: "Easily accessible indoor futsal and basketball arena in Depok.",
+  contactPhone: "+62215550005",
+  createdAt: ISODate("2026-11-04T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-04T00:00:00.000Z")
+});
+insertById("venues", ids.venueBSD, {
+  name: "BSD Sport Hub",
+  address: "Jl. Pahlawan Seribu, Serpong, BSD City",
+  city: "Tangerang",
+  description: "Contemporary padel and tennis courts in BSD City.",
+  contactPhone: "+62215550006",
+  createdAt: ISODate("2026-11-05T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-05T00:00:00.000Z")
+});
+insertById("venues", ids.venueBintaro, {
+  name: "Bintaro Mini Soccer Park",
+  address: "Jl. Boulevard Bintaro Jaya Sektor 7",
+  city: "Tangerang",
+  description: "Outdoor synthetic turf mini soccer pitch with floodlights.",
+  contactPhone: "+62215550007",
+  createdAt: ISODate("2026-11-05T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-05T00:00:00.000Z")
+});
+insertById("venues", ids.venueBekasi, {
+  name: "Summarecon Arena Bekasi",
+  address: "Jl. Bulevar Ahmad Yani, Marga Mulya",
+  city: "Bekasi",
+  description: "Clean indoor badminton and futsal courts in Bekasi.",
+  contactPhone: "+62215550008",
+  createdAt: ISODate("2026-11-06T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-06T00:00:00.000Z")
 });
 
+// Courts (16 courts across Jabodetabek)
 insertById("courts", ids.courtBadmintonA, {
-  venueId: ids.venueSenayan, sportId: ids.sportBadminton, name: "Badminton Court A",
-  description: "Indoor badminton court with synthetic flooring.", hourlyRate: NumberDecimal("85000.00"),
+  venueId: ids.venueSenayan, sportId: ids.sportBadminton, name: "GBK Badminton Court A",
+  description: "Indoor badminton court with BWF-grade synthetic flooring.", hourlyRate: NumberDecimal("85000.00"),
   imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-02T00:00:00.000Z"), updatedAt: ISODate("2026-11-02T00:00:00.000Z")
 });
 insertById("courts", ids.courtFutsalA, {
-  venueId: ids.venueKemang, sportId: ids.sportFutsal, name: "Futsal Field A",
-  description: "Indoor synthetic turf field.", hourlyRate: NumberDecimal("250000.00"),
+  venueId: ids.venueKemang, sportId: ids.sportFutsal, name: "Kemang Futsal Field A",
+  description: "Indoor synthetic turf futsal field.", hourlyRate: NumberDecimal("250000.00"),
   imageUrl: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-03T00:00:00.000Z"), updatedAt: ISODate("2026-11-03T00:00:00.000Z")
 });
 insertById("courts", ids.courtBasketballA, {
-  venueId: ids.venueSenayan, sportId: ids.sportBasketball, name: "Basketball Court 1",
-  description: "Indoor basketball court.", hourlyRate: NumberDecimal("175000.00"),
+  venueId: ids.venueSenayan, sportId: ids.sportBasketball, name: "Senayan Basketball Court 1",
+  description: "Full indoor wooden-floor basketball court.", hourlyRate: NumberDecimal("175000.00"),
   imageUrl: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-04T00:00:00.000Z"), updatedAt: ISODate("2026-11-04T00:00:00.000Z")
 });
 insertById("courts", ids.courtTennisA, {
-  venueId: ids.venueSenayan, sportId: ids.sportTennis, name: "Tennis Court A",
-  description: "Outdoor hard-surface tennis court with lighting.", hourlyRate: NumberDecimal("150000.00"),
+  venueId: ids.venueSenayan, sportId: ids.sportTennis, name: "Senayan Tennis Court A",
+  description: "Outdoor hard-surface tennis court with night lighting.", hourlyRate: NumberDecimal("150000.00"),
   imageUrl: "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-05T00:00:00.000Z"), updatedAt: ISODate("2026-11-05T00:00:00.000Z")
 });
+insertById("courts", ids.courtPadelKemang, {
+  venueId: ids.venueKemang, sportId: ids.sportPadel, name: "Kemang Padel Court 1",
+  description: "Glass-enclosed panoramic padel court.", hourlyRate: NumberDecimal("350000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-05T00:00:00.000Z"), updatedAt: ISODate("2026-11-05T00:00:00.000Z")
+});
+insertById("courts", ids.courtFootballSenayan, {
+  venueId: ids.venueSenayan, sportId: ids.sportFootball, name: "Senayan Mini Soccer Pitch",
+  description: "7v7 FIFA-standard synthetic grass pitch.", hourlyRate: NumberDecimal("850000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-05T00:00:00.000Z"), updatedAt: ISODate("2026-11-05T00:00:00.000Z")
+});
+insertById("courts", ids.courtBasketballCilandak, {
+  venueId: ids.venueCilandak, sportId: ids.sportBasketball, name: "Cilandak Indoor Hoops",
+  description: "Air-conditioned indoor basketball court.", hourlyRate: NumberDecimal("220000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1519861531473-9200262188bf?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-05T00:00:00.000Z"), updatedAt: ISODate("2026-11-05T00:00:00.000Z")
+});
+insertById("courts", ids.courtBadmintonBogor, {
+  venueId: ids.venueBogor, sportId: ids.sportBadminton, name: "Pajajaran Badminton Court 2",
+  description: "Spacious indoor court with anti-slip carpet.", hourlyRate: NumberDecimal("65000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1613918431703-aa50889e3be9?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtFutsalBogor, {
+  venueId: ids.venueBogor, sportId: ids.sportFutsal, name: "Pajajaran Futsal Arena",
+  description: "Covered vinyl futsal court with locker rooms.", hourlyRate: NumberDecimal("160000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1518604666860-9ed391f76460?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtBasketballDepok, {
+  venueId: ids.venueDepok, sportId: ids.sportBasketball, name: "Margonda Basketball Hall",
+  description: "Standard indoor court ideal for sparring and leagues.", hourlyRate: NumberDecimal("150000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtFutsalDepok, {
+  venueId: ids.venueDepok, sportId: ids.sportFutsal, name: "Margonda Futsal Pitch B",
+  description: "Interlock flooring futsal court near Margonda Station.", hourlyRate: NumberDecimal("140000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtPadelBSD, {
+  venueId: ids.venueBSD, sportId: ids.sportPadel, name: "BSD Padel Center Court",
+  description: "Outdoor covered padel court with pro lighting.", hourlyRate: NumberDecimal("320000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtTennisBSD, {
+  venueId: ids.venueBSD, sportId: ids.sportTennis, name: "BSD Tennis Court 1",
+  description: "All-weather acrylic hard court.", hourlyRate: NumberDecimal("135000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtFootballBintaro, {
+  venueId: ids.venueBintaro, sportId: ids.sportFootball, name: "Bintaro 7v7 Mini Soccer",
+  description: "Premium synthetic pitch with stadium LED lights.", hourlyRate: NumberDecimal("700000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtBadmintonBekasi, {
+  venueId: ids.venueBekasi, sportId: ids.sportBadminton, name: "Summarecon Badminton Court 1",
+  description: "Bright indoor hall with comfortable seating.", hourlyRate: NumberDecimal("75000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtFutsalBekasi, {
+  venueId: ids.venueBekasi, sportId: ids.sportFutsal, name: "Summarecon Futsal Field 2",
+  description: "Modern synthetic turf pitch with scoreboard.", hourlyRate: NumberDecimal("180000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
 
+// Bookings & Payments
 insertById("bookings", ids.bookingConfirmed, {
   userId: ids.userPlayer, courtId: ids.courtBadmintonA,
   bookingDate: "2026-12-05", startTime: "09:00", endTime: "10:00", durationMinutes: 60,
@@ -180,6 +352,7 @@ insertById("payments", ids.paymentPaid, {
   createdAt: ISODate("2026-11-25T03:01:00.000Z"), updatedAt: ISODate("2026-11-25T03:05:00.000Z")
 });
 
+// Communities
 insertById("communities", ids.communityBadminton, {
   sportId: ids.sportBadminton, creatorId: ids.userOrganizer, name: "Jakarta Weekend Badminton",
   city: "Jakarta", skillLevel: "BEGINNER", scheduleTag: "WEEKEND",
@@ -222,22 +395,21 @@ insertById("communityMembers", ObjectId("665000000000000000000805"), {
 
 insertById("communityEvents", ids.eventBadminton, {
   communityId: ids.communityBadminton, creatorId: ids.userOrganizer, courtId: ids.courtBadmintonA,
-  locationText: "Senayan Sports Hall, Badminton Court A",
+  locationText: "GBK Arena Senayan, Badminton Court A",
   startAt: ISODate("2026-12-05T02:00:00.000Z"), endAt: ISODate("2026-12-05T04:00:00.000Z"),
   capacity: 8, fee: NumberDecimal("25000.00"), status: "OPEN",
   createdAt: ISODate("2026-11-22T04:00:00.000Z"), updatedAt: ISODate("2026-11-22T04:00:00.000Z")
 });
 insertById("communityEvents", ids.eventFutsal, {
   communityId: ids.communityFutsal, creatorId: ids.userOrganizer, courtId: ids.courtFutsalA,
-  locationText: "Kemang Futsal Center, Field A",
+  locationText: "Kemang Padel & Futsal Club, Field A",
   startAt: ISODate("2026-12-06T11:00:00.000Z"), endAt: ISODate("2026-12-06T12:30:00.000Z"),
   capacity: 10, fee: NumberDecimal("40000.00"), status: "OPEN",
   createdAt: ISODate("2026-11-23T04:00:00.000Z"), updatedAt: ISODate("2026-11-23T04:00:00.000Z")
 });
-// Future event scheduled for Saturday, Dec 19, 2026 (09:00-11:00 WIB / 02:00-04:00 UTC)
 insertById("communityEvents", ids.eventBasketball, {
   communityId: ids.communityBasketball, creatorId: ids.userOrganizer, courtId: ids.courtBasketballA,
-  locationText: "Senayan Sports Hall, Basketball Court 1",
+  locationText: "GBK Arena Senayan, Basketball Court 1",
   startAt: ISODate("2026-12-19T02:00:00.000Z"), endAt: ISODate("2026-12-19T04:00:00.000Z"),
   capacity: 12, fee: NumberDecimal("30000.00"), status: "OPEN",
   createdAt: ISODate("2026-12-10T04:00:00.000Z"), updatedAt: ISODate("2026-12-10T04:00:00.000Z")
@@ -266,7 +438,7 @@ insertById("contactMessages", ObjectId("665000000000000000001001"), {
   createdAt: ISODate("2026-11-24T05:00:00.000Z")
 });
 
-// Explicit indexes matching the annotations in the Java document classes.
+// Indexes
 sweatify.users.createIndex({ email: 1 }, { unique: true, name: "uq_users_email" });
 sweatify.users.createIndex({ playerCode: 1 }, { unique: true, sparse: true, name: "uq_users_player_code" });
 sweatify.oauthAccounts.createIndex({ provider: 1, providerUserId: 1 }, { unique: true, name: "uq_oauth_provider_user" });
@@ -280,5 +452,4 @@ sweatify.communityMembers.createIndex({ communityId: 1, userId: 1 }, { unique: t
 sweatify.eventAttendees.createIndex({ eventId: 1, userId: 1 }, { unique: true, name: "uq_event_attendee" });
 
 print("Sweatify seed completed. Database: " + sweatify.getName());
-print("All 13 managed collections were cleared before the fresh sample records were inserted.");
-print("You can inspect the data in MongoDB Compass.");
+print("Seeded 6 sports, 8 Jabodetabek venues, and 16 courts.");
