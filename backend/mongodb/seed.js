@@ -40,7 +40,7 @@ const ids = {
   sportPadel: ObjectId("665000000000000000000105"),
   sportFootball: ObjectId("665000000000000000000106"),
 
-  // Venues across Jabodetabek
+  // Venues across Jabodetabek (9 venues)
   venueSenayan: ObjectId("665000000000000000000201"),
   venueKemang: ObjectId("665000000000000000000202"),
   venueCilandak: ObjectId("665000000000000000000203"),
@@ -49,8 +49,9 @@ const ids = {
   venueBSD: ObjectId("665000000000000000000206"),
   venueBintaro: ObjectId("665000000000000000000207"),
   venueBekasi: ObjectId("665000000000000000000208"),
+  venueDosPadel: ObjectId("665000000000000000000209"),
 
-  // Courts
+  // Courts (18 courts)
   courtBadmintonA: ObjectId("665000000000000000000301"),
   courtFutsalA: ObjectId("665000000000000000000302"),
   courtBasketballA: ObjectId("665000000000000000000303"),
@@ -67,6 +68,8 @@ const ids = {
   courtBadmintonBekasi: ObjectId("665000000000000000000314"),
   courtFutsalBekasi: ObjectId("665000000000000000000315"),
   courtBasketballCilandak: ObjectId("665000000000000000000316"),
+  courtDosPadel1: ObjectId("665000000000000000000317"),
+  courtDosPadel2: ObjectId("665000000000000000000318"),
 
   bookingConfirmed: ObjectId("665000000000000000000401"),
   bookingPending: ObjectId("665000000000000000000402"),
@@ -233,8 +236,17 @@ insertById("venues", ids.venueBekasi, {
   createdAt: ISODate("2026-11-06T00:00:00.000Z"),
   updatedAt: ISODate("2026-11-06T00:00:00.000Z")
 });
+insertById("venues", ids.venueDosPadel, {
+  name: "DOS Padel Andara",
+  address: "Jl. Andara Raya No. 1, Pangkalan Jati Baru, Kec. Cinere",
+  city: "Depok",
+  description: "Private, family-friendly indoor padel club in Andara, Depok.",
+  contactPhone: "+6285285994343",
+  createdAt: ISODate("2026-11-06T00:00:00.000Z"),
+  updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
 
-// Courts (16 courts across Jabodetabek)
+// Courts (18 courts across Jabodetabek)
 insertById("courts", ids.courtBadmintonA, {
   venueId: ids.venueSenayan, sportId: ids.sportBadminton, name: "GBK Badminton Court A",
   description: "Indoor badminton court with BWF-grade synthetic flooring.", hourlyRate: NumberDecimal("85000.00"),
@@ -299,6 +311,18 @@ insertById("courts", ids.courtFutsalDepok, {
   venueId: ids.venueDepok, sportId: ids.sportFutsal, name: "Margonda Futsal Pitch B",
   description: "Interlock flooring futsal court near Margonda Station.", hourlyRate: NumberDecimal("140000.00"),
   imageUrl: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtDosPadel1, {
+  venueId: ids.venueDosPadel, sportId: ids.sportPadel, name: "DOS Padel Andara Court 1",
+  description: "Private, family-friendly indoor padel court.", hourlyRate: NumberDecimal("250000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800",
+  availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
+});
+insertById("courts", ids.courtDosPadel2, {
+  venueId: ids.venueDosPadel, sportId: ids.sportPadel, name: "DOS Padel Andara Court 2",
+  description: "Private, family-friendly indoor padel court.", hourlyRate: NumberDecimal("250000.00"),
+  imageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800",
   availability: "AVAILABLE", createdAt: ISODate("2026-11-06T00:00:00.000Z"), updatedAt: ISODate("2026-11-06T00:00:00.000Z")
 });
 insertById("courts", ids.courtPadelBSD, {
@@ -452,4 +476,4 @@ sweatify.communityMembers.createIndex({ communityId: 1, userId: 1 }, { unique: t
 sweatify.eventAttendees.createIndex({ eventId: 1, userId: 1 }, { unique: true, name: "uq_event_attendee" });
 
 print("Sweatify seed completed. Database: " + sweatify.getName());
-print("Seeded 6 sports, 8 Jabodetabek venues, and 16 courts.");
+print("Seeded 6 sports, 9 Jabodetabek venues (including DOS Padel Andara), and 18 courts.");
